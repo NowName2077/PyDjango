@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Кабинет тренера{% endblock %}
+{% block header %}Кабинет тренера{% endblock %}
+{% block content %}
+  <p>Команд: <strong>{{ teams_count }}</strong></p>
+
+  <h2>Ближайшие тренировки</h2>
+  <ul>
+    {% for t in upcoming_trainings %}
+      <li>{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}: {{ t.team.name }}</li>
+    {% empty %}<li>Нет запланированных тренировок</li>{% endfor %}
+  </ul>
+  <a href="{% url 'training_create' %}">Запланировать тренировку</a>
+
+  <h2>Ближайшие матчи</h2>
+  <ul>
+    {% for m in upcoming_matches %}
+      <li>{{ m.date|date:"d.m.Y H:i" }}: {{ m.team.name }} vs {{ m.opponent }} ({{ m.location }})</li>
+    {% empty %}<li>Нет предстоящих матчей</li>{% endfor %}
+  </ul>
+  <a href="{% url 'match_create' %}">Добавить матч</a>
+
+  <h2>Последние результаты</h2>
+  <ul>
+    {% for m in recent_matches %}
+      <li>{{ m.team.name }} {{ m.team_score }}:{{ m.opponent_score }} {{ m.opponent }}: {{ m.result }}</li>
+    {% empty %}<li>Результатов пока нет</li>{% endfor %}
+  </ul>
+{% endblock %}

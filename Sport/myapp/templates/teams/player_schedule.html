@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Расписание{% endblock %}
+{% block header %}Расписание тренировок и матчей{% endblock %}
+{% block content %}
+  <form method="get">
+    <select name="team" onchange="this.form.submit()">
+      <option value="">Все команды</option>
+      {% for t in teams %}
+        <option value="{{ t.pk }}" {% if selected_team == t.pk %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <table>
+    <tr><th>Когда</th><th>Событие</th><th>Команда</th><th>Подробности</th></tr>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.when|date:"d.m.Y H:i" }}{% if e.end_time %}–{{ e.end_time|time:"H:i" }}{% endif %}</td>
+        <td>{{ e.title }}</td>
+        <td>{{ e.team.name }}</td>
+        <td>{% if e.kind == "match" %}Место: {% endif %}{{ e.details|linebreaksbr }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">Предстоящих событий нет</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

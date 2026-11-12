@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Удаление{% endblock %}
+{% block header %}Подтверждение удаления{% endblock %}
+{% block content %}
+  <p>Удалить «{{ object }}»? Это действие нельзя отменить.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Да, удалить</button>
+    <a href="{% url 'coach_dashboard' %}">Отмена</a>
+  </form>
+{% endblock %}

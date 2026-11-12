@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Тренировки{% endblock %}
+{% block header %}Тренировки{% endblock %}
+{% block content %}
+  <a href="{% url 'training_create' %}">+ Запланировать тренировку</a>
+
+  <h2>Предстоящие</h2>
+  <ul>
+    {% for t in upcoming %}
+      <li>
+        {{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}
+        | {{ t.team.name }}: {{ t.content|truncatechars:80 }}
+        <a href="{% url 'training_update' t.pk %}">изменить</a>
+        <a href="{% url 'training_delete' t.pk %}">удалить</a>
+      </li>
+    {% empty %}<li>Нет запланированных</li>{% endfor %}
+  </ul>
+
+  <h2>Прошедшие</h2>
+  <ul>
+    {% for t in past %}
+      <li>{{ t.date|date:"d.m.Y" }} | {{ t.team.name }}: {{ t.content|truncatechars:80 }}</li>
+    {% empty %}<li>Нет</li>{% endfor %}
+  </ul>
+{% endblock %}

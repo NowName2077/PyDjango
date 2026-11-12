@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Спортивные команды{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header>
+    <h1>{% block header %}Спортивные команды{% endblock %}</h1>
+  </header>
+
+  <main>
+    <nav>
+      <ul>
+        {% if user.is_authenticated %}
+          {% if user.is_coach %}
+            <li><a href="{% url 'coach_dashboard' %}">Кабинет</a></li>
+            <li><a href="{% url 'team_list' %}">Команды</a></li>
+            <li><a href="{% url 'match_list' %}">Матчи</a></li>
+            <li><a href="{% url 'training_list' %}">Тренировки</a></li>
+          {% else %}
+            <li><a href="{% url 'player_dashboard' %}">Кабинет</a></li>
+            <li><a href="{% url 'player_schedule' %}">Расписание</a></li>
+            <li><a href="{% url 'player_results' %}">Результаты</a></li>
+          {% endif %}
+          <li><a href="{% url 'profile_edit' %}">Мой профиль</a></li>
+          <li>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit">Выйти</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Вход</a></li>
+          <li><a href="{% url 'register' %}">Регистрация</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+
+    <section>
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+
+  <footer>&copy; Спортивные команды</footer>
+</body>
+</html>

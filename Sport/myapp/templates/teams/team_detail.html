@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block header %}{{ team.name }} ({{ team.sport }}){% endblock %}
+{% block content %}
+  <h2>Игроки</h2>
+  <ul>
+    {% for p in team.players.all %}<li>{{ p.get_full_name|default:p.username }}</li>
+    {% empty %}<li>Игроков нет</li>{% endfor %}
+  </ul>
+
+  <h2>Матчи</h2>
+  <ul>
+    {% for m in team.matches.all %}
+      <li>{{ m.date|date:"d.m.Y" }} vs {{ m.opponent }}: {{ m.result }}
+        {% if m.team_score is not None %}({{ m.team_score }}:{{ m.opponent_score }}){% endif %}</li>
+    {% empty %}<li>Матчей нет</li>{% endfor %}
+  </ul>
+
+  <h2>Тренировки</h2>
+  <ul>
+    {% for t in team.trainings.all %}
+      <li>{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}: {{ t.content|truncatechars:60 }}</li>
+    {% empty %}<li>Тренировок нет</li>{% endfor %}
+  </ul>
+  <a href="{% url 'team_list' %}">← К списку команд</a>
+{% endblock %}

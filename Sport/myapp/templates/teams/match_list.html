@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Матчи{% endblock %}
+{% block header %}Матчи и результаты{% endblock %}
+{% block content %}
+  <a href="{% url 'match_create' %}">+ Добавить матч</a>
+
+  <form method="get">
+    {{ filter_form.as_p }}
+    <button type="submit">Применить</button>
+    <a href="{% url 'match_list' %}">Сбросить</a>
+  </form>
+
+  <p>Победы: {{ wins }} | Ничьи: {{ draws }} | Поражения: {{ losses }}</p>
+
+  <table>
+    <tr><th>Дата</th><th>Команда</th><th>Соперник</th><th>Место</th><th>Счёт</th><th>Итог</th><th></th></tr>
+    {% for m in matches %}
+      <tr>
+        <td>{{ m.date|date:"d.m.Y H:i" }}</td>
+        <td>{{ m.team.name }}</td>
+        <td>{{ m.opponent }}</td>
+        <td>{{ m.location }}</td>
+        <td>{% if m.team_score is not None %}{{ m.team_score }}:{{ m.opponent_score }}{% else %}—{% endif %}</td>
+        <td>{{ m.result }}</td>
+        <td>
+          <a href="{% url 'match_update' m.pk %}">изменить / внести счёт</a>
+          <a href="{% url 'match_delete' m.pk %}">удалить</a>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="7">Матчей нет</td></tr>{% endfor %}
+  </table>
+{% endblock %}

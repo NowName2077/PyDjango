@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Мои команды{% endblock %}
+{% block header %}Мои команды{% endblock %}
+{% block content %}
+  <a href="{% url 'team_create' %}">+ Добавить команду</a>
+  <ul>
+    {% for team in teams %}
+      <li>
+        <a href="{% url 'team_detail' team.pk %}">{{ team.name }}</a>
+        ({{ team.sport }}, игроков: {{ team.players_count }})
+        <a href="{% url 'team_update' team.pk %}">изменить</a>
+        <a href="{% url 'team_delete' team.pk %}">удалить</a>
+      </li>
+    {% empty %}<li>Команд пока нет</li>{% endfor %}
+  </ul>
+{% endblock %}

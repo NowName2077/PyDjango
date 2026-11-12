@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Кабинет игрока{% endblock %}
+{% block header %}Кабинет игрока{% endblock %}
+{% block content %}
+  <h2>Мои команды</h2>
+  <ul>
+    {% for team in teams %}
+      <li>{{ team.name }} ({{ team.sport }}), тренер: {{ team.coach.get_full_name|default:team.coach.username }}</li>
+    {% empty %}
+      <li>Вас пока не добавили ни в одну команду. Обратитесь к тренеру.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Ближайшие события</h2>
+  <ul>
+    {% for e in events %}
+      <li>
+        {{ e.when|date:"d.m.Y H:i" }}: <strong>{{ e.title }}</strong>, {{ e.team.name }}
+        {% if e.kind == "match" %}({{ e.details }}){% endif %}
+      </li>
+    {% empty %}
+      <li>Событий пока нет</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'player_schedule' %}">Всё расписание →</a>
+
+  <h2>Последние результаты</h2>
+  <ul>
+    {% for m in recent_matches %}
+      <li>{{ m.team.name }} {{ m.team_score }}:{{ m.opponent_score }} {{ m.opponent }}: {{ m.result }}</li>
+    {% empty %}
+      <li>Результатов пока нет</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
