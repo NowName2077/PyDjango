@@ -2,7 +2,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
 class CoachRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Доступ только подтверждённому тренеру."""
 
     def test_func(self):
         user = self.request.user
@@ -10,7 +9,6 @@ class CoachRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class CoachFormMixin:
-    """Передаёт текущего тренера в форму."""
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

@@ -42,7 +42,7 @@ class MatchFilterForm(forms.Form):
         return cleaned
 
     def filter(self, queryset):
-        if not self.is_valid():  # не заполнена или содержит ошибки
+        if not self.is_valid():
             return queryset
         data = self.cleaned_data
         if data["team"]:

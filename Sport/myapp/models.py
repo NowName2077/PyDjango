@@ -1,7 +1,10 @@
+import datetime
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F
+from django.utils import timezone
 
 
 class Team(models.Model):
@@ -54,6 +57,7 @@ class Match(models.Model):
     location = models.CharField("Место проведения", max_length=200)
     team_score = models.PositiveIntegerField("Наш счёт", null=True, blank=True)
     opponent_score = models.PositiveIntegerField("Счёт соперника", null=True, blank=True)
+    reminder_sent = models.BooleanField("Напоминание отправлено", default=False, editable=False)
 
     objects = MatchQuerySet.as_manager()
 
@@ -89,11 +93,19 @@ class TrainingSession(models.Model):
     start_time = models.TimeField("Время начала")
     end_time = models.TimeField("Время окончания", null=True, blank=True)
     content = models.TextField("Содержание тренировки")
+    reminder_sent = models.BooleanField("Напоминание отправлено", default=False, editable=False)
 
     class Meta:
         verbose_name = "Тренировка"
         verbose_name_plural = "Тренировки"
         ordering = ["date", "start_time"]
+
+    @property
+    def starts_at(self):
+        return timezone.make_aware(
+            datetime.datetime.combine(self.date, self.start_time),
+            timezone.get_current_timezone(),
+        )
 
     def clean(self):
         if self.end_time and self.end_time <= self.start_time:
@@ -101,3 +113,24 @@ class TrainingSession(models.Model):
 
     def __str__(self):
         return f"{self.team.name}: {self.date:%d.%m.%Y} {self.start_time:%H:%M}"
+
+class Feedback(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="feedbacks", verbose_name="Автор",
+    )
+    team = models.ForeignKey(
+        Team, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="feedbacks", verbose_name="Команда",
+    )
+    text = models.TextField("Отзыв")
+    created_at = models.DateTimeField("Создан", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Отзыв"
+        verbose_name_plural = "Отзывы"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Отзыв от {self.user.username} ({self.created_at:%d.%m.%Y})"

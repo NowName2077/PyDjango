@@ -4,12 +4,10 @@ from django.contrib.auth.forms import UserCreationForm
 
 from .models import User
 
-
 class UserCreateForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "email", "role", "is_approved")
-
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
@@ -34,3 +32,4 @@ class CustomUserAdmin(UserAdmin):
     @admin.action(description="Снять подтверждение")
     def unapprove_users(self, request, queryset):
         queryset.update(is_approved=False)
+

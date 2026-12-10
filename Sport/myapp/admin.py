@@ -4,6 +4,12 @@ from django.db.models import Count
 from .models import Match, Team, TrainingSession
 
 
+from django.contrib import admin
+from django.db.models import Count
+
+from .models import Feedback, Match, Team, TrainingSession
+
+
 class MatchResultFilter(admin.SimpleListFilter):
     title = "результат"
     parameter_name = "result"
@@ -17,8 +23,9 @@ class MatchResultFilter(admin.SimpleListFilter):
         ]
 
     def queryset(self, request, queryset):
-        return queryset.by_result(self.value())
-
+        if self.value():
+            return queryset.by_result(self.value())
+        return queryset
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
@@ -34,10 +41,9 @@ class TeamAdmin(admin.ModelAdmin):
     def players_count(self, obj):
         return obj._players
 
-
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
-    list_display = ("team", "opponent", "date", "location", "score", "result")
+    list_display = ("team", "opponent", "date", "location", "result", "score")
     list_filter = ("team", "date", MatchResultFilter)
     search_fields = ("opponent", "location", "team__name")
     date_hierarchy = "date"
@@ -53,7 +59,6 @@ class MatchAdmin(admin.ModelAdmin):
     def result(self, obj):
         return obj.result
 
-
 @admin.register(TrainingSession)
 class TrainingSessionAdmin(admin.ModelAdmin):
     list_display = ("team", "date", "start_time", "end_time", "created_by")
@@ -61,3 +66,9 @@ class TrainingSessionAdmin(admin.ModelAdmin):
     search_fields = ("team__name", "content")
     date_hierarchy = "date"
     list_select_related = ("team", "created_by")
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ("user", "team", "created_at")
+    list_filter = ("team",)

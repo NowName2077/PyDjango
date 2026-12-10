@@ -26,7 +26,9 @@
             <li><a href="{% url 'player_schedule' %}">Расписание</a></li>
             <li><a href="{% url 'player_results' %}">Результаты</a></li>
           {% endif %}
+          <li><a href="{% url 'feedback' %}">Обратная связь</a></li>
           <li><a href="{% url 'profile_edit' %}">Мой профиль</a></li>
+          {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Администрирование</a></li>{% endif %}
           <li>
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}

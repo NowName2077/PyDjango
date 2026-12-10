@@ -69,12 +69,32 @@ LOGIN_REDIRECT_URL = "profile"
 LOGOUT_REDIRECT_URL = "login"
 
 LANGUAGE_CODE = "ru"
-# Поменяйте на свой часовой пояс, иначе время матчей и тренировок будет сдвинуто
-TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Europe/Moscow")
+
+TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Asia/Novosibirsk")
 USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    },
+}
+
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+DEFAULT_FROM_EMAIL = "sports@example.com"
+FEEDBACK_RECIPIENT = "admin@example.com"
+
+
+REMINDER_HOURS = 24
+
+
+import sys
+
+if "test" in sys.argv:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

@@ -1,6 +1,10 @@
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.mail import send_mail
 from django.db.models import Count
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import (
@@ -10,10 +14,9 @@ from django.views.generic import (
 from users.decorators import coach_required
 
 from .filters import MatchFilterForm
-from .forms import MatchForm, TeamForm, TrainingForm
+from .forms import FeedbackForm, MatchForm, TeamForm, TrainingForm
 from .mixins import CoachFormMixin, CoachRequiredMixin
 from .models import Match, Team, TrainingSession
-
 
 # ---------- Кабинет ----------
 
@@ -192,3 +195,26 @@ class TrainingDeleteView(CoachRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return TrainingSession.objects.filter(team__coach=self.request.user)
+
+
+# ---------- Обратная связь (тренеры и игроки) ----------
+
+@login_required
+def feedback(request):
+    if request.method == "POST":
+        form = FeedbackForm(request.POST, user=request.user)
+        if form.is_valid():
+            item = form.save(commit=False)
+            item.user = request.user
+            item.save()
+            send_mail(
+                f"Новый отзыв от {request.user.username}",
+                item.text,
+                settings.DEFAULT_FROM_EMAIL,
+                [settings.FEEDBACK_RECIPIENT],
+            )
+            messages.success(request, "Спасибо за отзыв!")
+            return redirect("feedback")
+    else:
+        form = FeedbackForm(user=request.user)
+    return render(request, "teams/feedback.html", {"form": form})
