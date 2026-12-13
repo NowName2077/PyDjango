@@ -2,27 +2,33 @@
 {% block title %}Результаты{% endblock %}
 {% block header %}Результаты матчей{% endblock %}
 {% block content %}
-  <form method="get">
+  <form method="get" class="filter-form">
     {{ filter_form.as_p }}
-    <button type="submit">Применить</button>
-    <a href="{% url 'player_results' %}">Сбросить</a>
+    <button type="submit" class="btn-secondary">Применить</button>
+    <a class="btn btn-ghost" href="{% url 'player_results' %}">Сбросить</a>
   </form>
 
-  <p>Победы: {{ wins }} | Ничьи: {{ draws }} | Поражения: {{ losses }}</p>
+  <div class="stats">
+    <div class="stat stat-win"><div class="num">{{ wins }}</div><div class="label">Победы</div></div>
+    <div class="stat stat-draw"><div class="num">{{ draws }}</div><div class="label">Ничьи</div></div>
+    <div class="stat stat-loss"><div class="num">{{ losses }}</div><div class="label">Поражения</div></div>
+  </div>
 
-  <table>
-    <tr><th>Дата</th><th>Команда</th><th>Соперник</th><th>Место</th><th>Счёт</th><th>Итог</th></tr>
-    {% for m in matches %}
-      <tr>
-        <td>{{ m.date|date:"d.m.Y" }}</td>
-        <td>{{ m.team.name }}</td>
-        <td>{{ m.opponent }}</td>
-        <td>{{ m.location }}</td>
-        <td>{{ m.team_score }}:{{ m.opponent_score }}</td>
-        <td>{{ m.result }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6">Результатов пока нет</td></tr>
-    {% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Дата</th><th>Команда</th><th>Соперник</th><th>Место</th><th>Счёт</th><th>Итог</th></tr>
+      {% for m in matches %}
+        <tr>
+          <td>{{ m.date|date:"d.m.Y" }}</td>
+          <td><strong>{{ m.team.name }}</strong></td>
+          <td>{{ m.opponent }}</td>
+          <td>{{ m.location }}</td>
+          <td class="score">{{ m.team_score }}:{{ m.opponent_score }}</td>
+          <td><span class="badge {% if m.result == 'Победа' %}badge-win{% elif m.result == 'Ничья' %}badge-draw{% elif m.result == 'Поражение' %}badge-loss{% endif %}">{{ m.result }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Результатов пока нет</td></tr>
+      {% endfor %}
+    </table>
+  </div>
 {% endblock %}

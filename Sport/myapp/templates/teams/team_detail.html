@@ -3,24 +3,31 @@
 {% block header %}{{ team.name }} ({{ team.sport }}){% endblock %}
 {% block content %}
   <h2>Игроки</h2>
-  <ul>
+  <ul class="card-list">
     {% for p in team.players.all %}<li>{{ p.get_full_name|default:p.username }}</li>
-    {% empty %}<li>Игроков нет</li>{% endfor %}
+    {% empty %}<li class="empty">Игроков нет</li>{% endfor %}
   </ul>
 
   <h2>Матчи</h2>
-  <ul>
+  <ul class="card-list">
     {% for m in team.matches.all %}
-      <li>{{ m.date|date:"d.m.Y" }} vs {{ m.opponent }}: {{ m.result }}
-        {% if m.team_score is not None %}({{ m.team_score }}:{{ m.opponent_score }}){% endif %}</li>
-    {% empty %}<li>Матчей нет</li>{% endfor %}
+      <li>
+        <span class="date-chip">{{ m.date|date:"d.m.Y" }}</span>
+        <span class="grow">vs {{ m.opponent }}
+          {% if m.team_score is not None %}<span class="score">{{ m.team_score }}:{{ m.opponent_score }}</span>{% endif %}</span>
+        <span class="badge {% if m.result == 'Победа' %}badge-win{% elif m.result == 'Ничья' %}badge-draw{% elif m.result == 'Поражение' %}badge-loss{% endif %}">{{ m.result }}</span>
+      </li>
+    {% empty %}<li class="empty">Матчей нет</li>{% endfor %}
   </ul>
 
   <h2>Тренировки</h2>
-  <ul>
+  <ul class="card-list">
     {% for t in team.trainings.all %}
-      <li>{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}: {{ t.content|truncatechars:60 }}</li>
-    {% empty %}<li>Тренировок нет</li>{% endfor %}
+      <li>
+        <span class="date-chip">{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}</span>
+        <span class="grow">{{ t.content|truncatechars:60 }}</span>
+      </li>
+    {% empty %}<li class="empty">Тренировок нет</li>{% endfor %}
   </ul>
-  <a href="{% url 'team_list' %}">← К списку команд</a>
+  <a class="btn btn-ghost" href="{% url 'team_list' %}">← К списку команд</a>
 {% endblock %}

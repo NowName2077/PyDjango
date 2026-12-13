@@ -2,10 +2,12 @@
 {% block title %}Обратная связь{% endblock %}
 {% block header %}Обратная связь{% endblock %}
 {% block content %}
-  <p>Расскажите, что понравилось или что стоит улучшить в команде или тренировках.</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Отправить</button>
-  </form>
+  <div class="narrow">
+    <p class="lead">Расскажите, что понравилось или что стоит улучшить в команде или тренировках.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Отправить</button>
+    </form>
+  </div>
 {% endblock %}

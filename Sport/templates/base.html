@@ -8,49 +8,61 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  <header>
-    <h1>{% block header %}Спортивные команды{% endblock %}</h1>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span>Спортивные команды</span>
+      </a>
+
+      <nav class="nav">
+        <ul>
+          {% with current=request.resolver_match.url_name %}
+          {% if user.is_authenticated %}
+            {% if user.is_coach %}
+              <li><a href="{% url 'coach_dashboard' %}" {% if current == 'coach_dashboard' %}class="active"{% endif %}>Кабинет</a></li>
+              <li><a href="{% url 'team_list' %}" {% if current == 'team_list' %}class="active"{% endif %}>Команды</a></li>
+              <li><a href="{% url 'match_list' %}" {% if current == 'match_list' %}class="active"{% endif %}>Матчи</a></li>
+              <li><a href="{% url 'training_list' %}" {% if current == 'training_list' %}class="active"{% endif %}>Тренировки</a></li>
+            {% else %}
+              <li><a href="{% url 'player_dashboard' %}" {% if current == 'player_dashboard' %}class="active"{% endif %}>Кабинет</a></li>
+              <li><a href="{% url 'player_schedule' %}" {% if current == 'player_schedule' %}class="active"{% endif %}>Расписание</a></li>
+              <li><a href="{% url 'player_results' %}" {% if current == 'player_results' %}class="active"{% endif %}>Результаты</a></li>
+            {% endif %}
+            <li><a href="{% url 'feedback' %}" {% if current == 'feedback' %}class="active"{% endif %}>Обратная связь</a></li>
+            <li class="push"><a href="{% url 'profile_edit' %}" {% if current == 'profile_edit' %}class="active"{% endif %}>Мой профиль</a></li>
+            {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Администрирование</a></li>{% endif %}
+            <li class="logout">
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="push"><a href="{% url 'login' %}" {% if current == 'login' %}class="active"{% endif %}>Вход</a></li>
+            <li><a href="{% url 'register' %}" {% if current == 'register' %}class="active"{% endif %}>Регистрация</a></li>
+          {% endif %}
+          {% endwith %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <header class="page-head">
+    <div class="page-head-inner">
+      <h1>{% block header %}Спортивные команды{% endblock %}</h1>
+    </div>
   </header>
 
   <main>
-    <nav>
-      <ul>
-        {% if user.is_authenticated %}
-          {% if user.is_coach %}
-            <li><a href="{% url 'coach_dashboard' %}">Кабинет</a></li>
-            <li><a href="{% url 'team_list' %}">Команды</a></li>
-            <li><a href="{% url 'match_list' %}">Матчи</a></li>
-            <li><a href="{% url 'training_list' %}">Тренировки</a></li>
-          {% else %}
-            <li><a href="{% url 'player_dashboard' %}">Кабинет</a></li>
-            <li><a href="{% url 'player_schedule' %}">Расписание</a></li>
-            <li><a href="{% url 'player_results' %}">Результаты</a></li>
-          {% endif %}
-          <li><a href="{% url 'feedback' %}">Обратная связь</a></li>
-          <li><a href="{% url 'profile_edit' %}">Мой профиль</a></li>
-          {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Администрирование</a></li>{% endif %}
-          <li>
-            <form method="post" action="{% url 'logout' %}">
-              {% csrf_token %}
-              <button type="submit">Выйти</button>
-            </form>
-          </li>
-        {% else %}
-          <li><a href="{% url 'login' %}">Вход</a></li>
-          <li><a href="{% url 'register' %}">Регистрация</a></li>
-        {% endif %}
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
       </ul>
-    </nav>
+    {% endif %}
 
-    <section>
-      {% if messages %}
-        <ul class="messages">
-          {% for message in messages %}
-            <li class="{{ message.tags }}">{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-
+    <section class="content">
       {% block content %}{% endblock %}
     </section>
   </main>

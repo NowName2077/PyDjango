@@ -3,33 +3,40 @@
 {% block header %}Кабинет игрока{% endblock %}
 {% block content %}
   <h2>Мои команды</h2>
-  <ul>
+  <ul class="card-list">
     {% for team in teams %}
-      <li>{{ team.name }} ({{ team.sport }}), тренер: {{ team.coach.get_full_name|default:team.coach.username }}</li>
+      <li>
+        <span class="grow"><strong>{{ team.name }}</strong> <span class="meta">({{ team.sport }})</span></span>
+        <span class="meta">тренер: {{ team.coach.get_full_name|default:team.coach.username }}</span>
+      </li>
     {% empty %}
-      <li>Вас пока не добавили ни в одну команду. Обратитесь к тренеру.</li>
+      <li class="empty">Вас пока не добавили ни в одну команду. Обратитесь к тренеру.</li>
     {% endfor %}
   </ul>
 
   <h2>Ближайшие события</h2>
-  <ul>
+  <ul class="card-list">
     {% for e in events %}
       <li>
-        {{ e.when|date:"d.m.Y H:i" }}: <strong>{{ e.title }}</strong>, {{ e.team.name }}
-        {% if e.kind == "match" %}({{ e.details }}){% endif %}
+        <span class="date-chip">{{ e.when|date:"d.m.Y H:i" }}</span>
+        <span class="grow"><strong>{{ e.title }}</strong>, {{ e.team.name }}
+          {% if e.kind == "match" %}<span class="meta">({{ e.details }})</span>{% endif %}</span>
       </li>
     {% empty %}
-      <li>Событий пока нет</li>
+      <li class="empty">Событий пока нет</li>
     {% endfor %}
   </ul>
-  <a href="{% url 'player_schedule' %}">Всё расписание →</a>
+  <a class="btn btn-secondary btn-sm" href="{% url 'player_schedule' %}">Всё расписание →</a>
 
   <h2>Последние результаты</h2>
-  <ul>
+  <ul class="card-list">
     {% for m in recent_matches %}
-      <li>{{ m.team.name }} {{ m.team_score }}:{{ m.opponent_score }} {{ m.opponent }}: {{ m.result }}</li>
+      <li>
+        <span class="grow">{{ m.team.name }} <span class="score">{{ m.team_score }}:{{ m.opponent_score }}</span> {{ m.opponent }}</span>
+        <span class="badge {% if m.result == 'Победа' %}badge-win{% elif m.result == 'Ничья' %}badge-draw{% elif m.result == 'Поражение' %}badge-loss{% endif %}">{{ m.result }}</span>
+      </li>
     {% empty %}
-      <li>Результатов пока нет</li>
+      <li class="empty">Результатов пока нет</li>
     {% endfor %}
   </ul>
 {% endblock %}

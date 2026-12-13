@@ -2,28 +2,48 @@
 {% block title %}Кабинет тренера{% endblock %}
 {% block header %}Кабинет тренера{% endblock %}
 {% block content %}
-  <p>Команд: <strong>{{ teams_count }}</strong></p>
+  <div class="stats">
+    <div class="stat stat-brand">
+      <div class="num">{{ teams_count }}</div>
+      <div class="label">Команд</div>
+    </div>
+  </div>
 
-  <h2>Ближайшие тренировки</h2>
-  <ul>
-    {% for t in upcoming_trainings %}
-      <li>{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}: {{ t.team.name }}</li>
-    {% empty %}<li>Нет запланированных тренировок</li>{% endfor %}
-  </ul>
-  <a href="{% url 'training_create' %}">Запланировать тренировку</a>
+  <div class="dash-grid">
+    <div class="panel">
+      <h2>Ближайшие тренировки</h2>
+      <ul class="card-list">
+        {% for t in upcoming_trainings %}
+          <li>
+            <span class="date-chip">{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}</span>
+            <span class="grow">{{ t.team.name }}</span>
+          </li>
+        {% empty %}<li class="empty">Нет запланированных тренировок</li>{% endfor %}
+      </ul>
+      <a class="btn btn-soft btn-sm" href="{% url 'training_create' %}">+ Запланировать тренировку</a>
+    </div>
 
-  <h2>Ближайшие матчи</h2>
-  <ul>
-    {% for m in upcoming_matches %}
-      <li>{{ m.date|date:"d.m.Y H:i" }}: {{ m.team.name }} vs {{ m.opponent }} ({{ m.location }})</li>
-    {% empty %}<li>Нет предстоящих матчей</li>{% endfor %}
-  </ul>
-  <a href="{% url 'match_create' %}">Добавить матч</a>
+    <div class="panel">
+      <h2>Ближайшие матчи</h2>
+      <ul class="card-list">
+        {% for m in upcoming_matches %}
+          <li>
+            <span class="date-chip">{{ m.date|date:"d.m.Y H:i" }}</span>
+            <span class="grow"><strong>{{ m.team.name }}</strong> vs {{ m.opponent }} <span class="meta">({{ m.location }})</span></span>
+          </li>
+        {% empty %}<li class="empty">Нет предстоящих матчей</li>{% endfor %}
+      </ul>
+      <a class="btn btn-soft btn-sm" href="{% url 'match_create' %}">+ Добавить матч</a>
+    </div>
+  </div>
 
   <h2>Последние результаты</h2>
-  <ul>
+  <ul class="card-list">
     {% for m in recent_matches %}
-      <li>{{ m.team.name }} {{ m.team_score }}:{{ m.opponent_score }} {{ m.opponent }}: {{ m.result }}</li>
-    {% empty %}<li>Результатов пока нет</li>{% endfor %}
+      <li>
+        <span class="grow">{{ m.team.name }} <span class="score">{{ m.team_score }}:{{ m.opponent_score }}</span> {{ m.opponent }}</span>
+        <span class="badge {% if m.result == 'Победа' %}badge-win{% elif m.result == 'Ничья' %}badge-draw{% elif m.result == 'Поражение' %}badge-loss{% endif %}">{{ m.result }}</span>
+      </li>
+    {% empty %}<li class="empty">Результатов пока нет</li>{% endfor %}
   </ul>
 {% endblock %}

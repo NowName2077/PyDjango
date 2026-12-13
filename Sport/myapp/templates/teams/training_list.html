@@ -2,24 +2,31 @@
 {% block title %}Тренировки{% endblock %}
 {% block header %}Тренировки{% endblock %}
 {% block content %}
-  <a href="{% url 'training_create' %}">+ Запланировать тренировку</a>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'training_create' %}">+ Запланировать тренировку</a>
+  </div>
 
   <h2>Предстоящие</h2>
-  <ul>
+  <ul class="card-list">
     {% for t in upcoming %}
       <li>
-        {{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}
-        | {{ t.team.name }}: {{ t.content|truncatechars:80 }}
-        <a href="{% url 'training_update' t.pk %}">изменить</a>
-        <a href="{% url 'training_delete' t.pk %}">удалить</a>
+        <span class="date-chip">{{ t.date|date:"d.m.Y" }} {{ t.start_time|time:"H:i" }}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}</span>
+        <span class="grow"><strong>{{ t.team.name }}</strong>: {{ t.content|truncatechars:80 }}</span>
+        <span class="row-actions">
+          <a class="btn btn-sm btn-soft" href="{% url 'training_update' t.pk %}">Изменить</a>
+          <a class="btn btn-sm btn-soft-danger" href="{% url 'training_delete' t.pk %}">Удалить</a>
+        </span>
       </li>
-    {% empty %}<li>Нет запланированных</li>{% endfor %}
+    {% empty %}<li class="empty">Нет запланированных</li>{% endfor %}
   </ul>
 
   <h2>Прошедшие</h2>
-  <ul>
+  <ul class="card-list">
     {% for t in past %}
-      <li>{{ t.date|date:"d.m.Y" }} | {{ t.team.name }}: {{ t.content|truncatechars:80 }}</li>
-    {% empty %}<li>Нет</li>{% endfor %}
+      <li>
+        <span class="date-chip">{{ t.date|date:"d.m.Y" }}</span>
+        <span class="grow"><strong>{{ t.team.name }}</strong>: {{ t.content|truncatechars:80 }}</span>
+      </li>
+    {% empty %}<li class="empty">Нет</li>{% endfor %}
   </ul>
 {% endblock %}

@@ -2,31 +2,39 @@
 {% block title %}Матчи{% endblock %}
 {% block header %}Матчи и результаты{% endblock %}
 {% block content %}
-  <a href="{% url 'match_create' %}">+ Добавить матч</a>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'match_create' %}">+ Добавить матч</a>
+  </div>
 
-  <form method="get">
+  <form method="get" class="filter-form">
     {{ filter_form.as_p }}
-    <button type="submit">Применить</button>
-    <a href="{% url 'match_list' %}">Сбросить</a>
+    <button type="submit" class="btn-secondary">Применить</button>
+    <a class="btn btn-ghost" href="{% url 'match_list' %}">Сбросить</a>
   </form>
 
-  <p>Победы: {{ wins }} | Ничьи: {{ draws }} | Поражения: {{ losses }}</p>
+  <div class="stats">
+    <div class="stat stat-win"><div class="num">{{ wins }}</div><div class="label">Победы</div></div>
+    <div class="stat stat-draw"><div class="num">{{ draws }}</div><div class="label">Ничьи</div></div>
+    <div class="stat stat-loss"><div class="num">{{ losses }}</div><div class="label">Поражения</div></div>
+  </div>
 
-  <table>
-    <tr><th>Дата</th><th>Команда</th><th>Соперник</th><th>Место</th><th>Счёт</th><th>Итог</th><th></th></tr>
-    {% for m in matches %}
-      <tr>
-        <td>{{ m.date|date:"d.m.Y H:i" }}</td>
-        <td>{{ m.team.name }}</td>
-        <td>{{ m.opponent }}</td>
-        <td>{{ m.location }}</td>
-        <td>{% if m.team_score is not None %}{{ m.team_score }}:{{ m.opponent_score }}{% else %}—{% endif %}</td>
-        <td>{{ m.result }}</td>
-        <td>
-          <a href="{% url 'match_update' m.pk %}">изменить / внести счёт</a>
-          <a href="{% url 'match_delete' m.pk %}">удалить</a>
-        </td>
-      </tr>
-    {% empty %}<tr><td colspan="7">Матчей нет</td></tr>{% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Дата</th><th>Команда</th><th>Соперник</th><th>Место</th><th>Счёт</th><th>Итог</th><th></th></tr>
+      {% for m in matches %}
+        <tr>
+          <td>{{ m.date|date:"d.m.Y H:i" }}</td>
+          <td><strong>{{ m.team.name }}</strong></td>
+          <td>{{ m.opponent }}</td>
+          <td>{{ m.location }}</td>
+          <td class="score">{% if m.team_score is not None %}{{ m.team_score }}:{{ m.opponent_score }}{% else %}—{% endif %}</td>
+          <td><span class="badge {% if m.result == 'Победа' %}badge-win{% elif m.result == 'Ничья' %}badge-draw{% elif m.result == 'Поражение' %}badge-loss{% endif %}">{{ m.result }}</span></td>
+          <td>
+            <a class="btn btn-sm btn-soft" href="{% url 'match_update' m.pk %}">Изменить / внести счёт</a>
+            <a class="btn btn-sm btn-soft-danger" href="{% url 'match_delete' m.pk %}">Удалить</a>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="7">Матчей нет</td></tr>{% endfor %}
+    </table>
+  </div>
 {% endblock %}

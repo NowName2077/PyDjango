@@ -2,15 +2,21 @@
 {% block title %}Мои команды{% endblock %}
 {% block header %}Мои команды{% endblock %}
 {% block content %}
-  <a href="{% url 'team_create' %}">+ Добавить команду</a>
-  <ul>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'team_create' %}">+ Добавить команду</a>
+  </div>
+  <ul class="card-list">
     {% for team in teams %}
       <li>
-        <a href="{% url 'team_detail' team.pk %}">{{ team.name }}</a>
-        ({{ team.sport }}, игроков: {{ team.players_count }})
-        <a href="{% url 'team_update' team.pk %}">изменить</a>
-        <a href="{% url 'team_delete' team.pk %}">удалить</a>
+        <span class="grow">
+          <a href="{% url 'team_detail' team.pk %}"><strong>{{ team.name }}</strong></a>
+          <span class="meta">({{ team.sport }}, игроков: {{ team.players_count }})</span>
+        </span>
+        <span class="row-actions">
+          <a class="btn btn-sm btn-soft" href="{% url 'team_update' team.pk %}">Изменить</a>
+          <a class="btn btn-sm btn-soft-danger" href="{% url 'team_delete' team.pk %}">Удалить</a>
+        </span>
       </li>
-    {% empty %}<li>Команд пока нет</li>{% endfor %}
+    {% empty %}<li class="empty">Команд пока нет</li>{% endfor %}
   </ul>
 {% endblock %}

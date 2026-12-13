@@ -2,13 +2,16 @@
 {% block title %}Мой профиль{% endblock %}
 {% block header %}Мой профиль{% endblock %}
 {% block content %}
-  <p>Логин: <strong>{{ user.username }}</strong> | Роль: <strong>{{ user.get_role_display }}</strong></p>
+  <div class="narrow">
+    <p class="lead">Логин: <strong>{{ user.username }}</strong> &nbsp;·&nbsp; Роль: <strong>{{ user.get_role_display }}</strong></p>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-  </form>
-
-  <p><a href="{% url 'password_change' %}">Сменить пароль</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn btn-secondary" href="{% url 'password_change' %}">Сменить пароль</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

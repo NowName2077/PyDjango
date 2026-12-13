@@ -2,10 +2,14 @@
 {% block title %}{{ title }}{% endblock %}
 {% block header %}{{ title }}{% endblock %}
 {% block content %}
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-  </form>
-  <a href="{% url 'coach_dashboard' %}">Отмена</a>
+  <div class="narrow">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn btn-ghost" href="{% url 'coach_dashboard' %}">Отмена</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

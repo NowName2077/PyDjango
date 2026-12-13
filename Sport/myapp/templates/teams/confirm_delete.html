@@ -2,10 +2,14 @@
 {% block title %}Удаление{% endblock %}
 {% block header %}Подтверждение удаления{% endblock %}
 {% block content %}
-  <p>Удалить «{{ object }}»? Это действие нельзя отменить.</p>
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit">Да, удалить</button>
-    <a href="{% url 'coach_dashboard' %}">Отмена</a>
-  </form>
+  <div class="narrow">
+    <p class="messages"><span style="display:block;padding:14px 18px;border-radius:9px;background:var(--loss-soft);color:#971b25;border-left:5px solid var(--loss);font-weight:600">Удалить «{{ object }}»? Это действие нельзя отменить.</span></p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions">
+        <button type="submit" class="btn-danger">Да, удалить</button>
+        <a class="btn btn-ghost" href="{% url 'coach_dashboard' %}">Отмена</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}
