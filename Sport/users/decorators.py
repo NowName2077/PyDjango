@@ -12,9 +12,7 @@ def coach_required(view_func):
         if not (user.is_coach and user.is_approved):
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
-
     return wrapper
-
 
 def player_required(view_func):
     @login_required
@@ -23,5 +21,4 @@ def player_required(view_func):
         if not request.user.is_player:
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
-
     return wrapper

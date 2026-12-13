@@ -3,9 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 from .models import User
 
-
 class RegistrationForm(UserCreationForm):
-    """Единая форма регистрации: роль выбирается прямо в форме."""
 
     ROLE_CHOICES = [
         (User.Role.PLAYER, "Игрок"),
@@ -33,12 +31,10 @@ class RegistrationForm(UserCreationForm):
         user = super().save(commit=False)
         user.email = self.cleaned_data["email"]
         user.role = self.cleaned_data["role"]
-        # игроки активны сразу, тренеры ждут подтверждения администратора
         user.is_approved = user.role == User.Role.PLAYER
         if commit:
             user.save()
         return user
-
 
 class UserLoginForm(AuthenticationForm):
     def confirm_login_allowed(self, user):
@@ -48,7 +44,6 @@ class UserLoginForm(AuthenticationForm):
                 "Заявка тренера ещё не подтверждена администратором.",
                 code="not_approved",
             )
-
 
 class ProfileForm(forms.ModelForm):
     class Meta:
